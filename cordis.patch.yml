@@ -1,0 +1,20 @@
+# TrustedRouter as a ready-made provider: paste a key on the Models page (or set
+# TRUSTEDROUTER_API_KEY) and pick a model. trustedrouter/trusted runs only on
+# confidential-GPU providers, so the GPU host can't read your prompts.
+- insert:
+    - id: llm-pi-ai-trustedrouter
+      name: '@deepseek-ai/dsh-llm-pi-ai/provider'
+      config:
+        provider: trustedrouter
+        displayName: TrustedRouter
+        apiKeyEnv: TRUSTEDROUTER_API_KEY
+        api: openai-completions
+        baseURL: https://api.trustedrouter.com/v1
+        defaultInput: [text, image]
+        models:
+          - id: trustedrouter/trusted
+          - id: deepseek/deepseek-v4.1-flash
+          - id: trustedrouter/zdr
+          - id: trustedrouter/e2e
+    - id: trustedrouter-attest
+      name: dsh-trustedrouter
