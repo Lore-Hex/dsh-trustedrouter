@@ -3,12 +3,14 @@
 // A port of the GCP path of Lore-Hex/quill-cloud-proxy tools/verify-attestation.py.
 import { createHash, createPublicKey, randomBytes, verify } from 'node:crypto'
 import tls from 'node:tls'
+import { realpathSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 
 export const GCP_ISSUER = 'https://confidentialcomputing.googleapis.com'
 export const GCP_AUDIENCE = 'quill-cloud'
 export const DEFAULT_HOST = 'api.trustedrouter.com'
 // The tool's host argument comes from the model, so only TrustedRouter gateways are allowed.
-const ALLOWED_HOST = /^(?:[a-z0-9-]+\.)*(?:trustedrouter\.com|quillrouter\.com)$/
+const ALLOWED_HOST = /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+(?:trustedrouter\.com|quillrouter\.com)$/
 export const RELEASE_URL = 'https://trustedrouter.com/trust/gcp-release.json'
 const EXPORTER_LABEL = 'EXPORTER-Channel-Binding'
 const EXPORTER_LENGTH = 32
@@ -41,9 +43,11 @@ function decodeChunked(body) {
     if (!/^[0-9a-f]{1,8}$/i.test(sizeText)) throw new Error('bad chunk size')
     const size = parseInt(sizeText, 16)
     if (size === 0) return Buffer.concat(out)
-    if (lineEnd + 2 + size > body.length) throw new Error('truncated chunked response')
-    out.push(body.subarray(lineEnd + 2, lineEnd + 2 + size))
-    offset = lineEnd + 2 + size + 2
+    if (lineEnd + 2 + size + 2 > body.length) throw new Error('truncated chunked response')
+    const end = lineEnd + 2 + size
+    if (body.subarray(end, end + 2).toString('latin1') !== '\r\n') throw new Error('malformed chunk')
+    out.push(body.subarray(lineEnd + 2, end))
+    offset = end + 2
   }
 }
 
@@ -51,6 +55,7 @@ function decodeChunked(body) {
 // certificate and RFC 9266 exporter, so the evidence can be tied to it.
 function fetchEvidence(host, nonceHex, signal) {
   return new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(new Error('aborted'))
     const socket = tls.connect({ host, port: 443, servername: host, minVersion: 'TLSv1.3', ALPNProtocols: ['http/1.1'] })
     const chunks = []
     let session
@@ -114,6 +119,17 @@ async function verifySignature(token, signal) {
   return JSON.parse(b64url(p).toString('utf8'))
 }
 
+// During a rolling release gcp-release.json accepts several images, and its
+// source_commit names only the newest, so find the commit for this digest.
+function releaseCommit(release, digest) {
+  const digests = (release.accepted_image_digests ?? []).map((d) => String(d).toLowerCase())
+  const index = digests.indexOf(digest)
+  const reference = index >= 0 ? release.accepted_image_references?.[index] : undefined
+  const tagged = /:gcp-release-([0-9a-f]{7,40})$/i.exec(String(reference ?? ''))
+  if (tagged) return tagged[1]
+  return String(release.image_digest ?? '').toLowerCase() === digest ? release.source_commit : undefined
+}
+
 /** Run every check; never throws for a failed check, only reports it. */
 export async function attest({ host = DEFAULT_HOST, signal } = {}) {
   const checks = []
@@ -144,7 +160,7 @@ export async function attest({ host = DEFAULT_HOST, signal } = {}) {
     Object.assign(result, {
       image_digest: digest,
       hardware: claims.hwmodel,
-      source_commit: release.source_commit,
+      source_commit: releaseCommit(release, digest),
       source_repo: release.source_repo,
       release_url: RELEASE_URL,
     })
@@ -159,11 +175,19 @@ export function summarize(result) {
   const lines = [`TrustedRouter gateway attestation for ${result.host}: ${result.verified ? 'VERIFIED' : 'NOT VERIFIED'}`]
   for (const c of result.checks) lines.push(`${c.ok ? '✓' : '✗'} ${c.name}${c.detail ? ` (${c.detail})` : ''}`)
   if (result.source_commit) lines.push(`Source: ${result.source_repo} at ${result.source_commit}`)
-  if (result.verified) lines.push('What this proves: the gateway at this host is running the published open-source release inside a Google Confidential Space enclave with debugging off, on the TLS connection this check opened. It says nothing about the upstream model provider; that depends on the route, such as trustedrouter/trusted, which uses only confidential-GPU providers.')
+  if (result.verified) lines.push('What this proves: the gateway at this host is running a container image whose digest TrustedRouter publishes as a release in gcp-release.json (which names its source commit), inside a Google Confidential Space enclave with debugging off, on the TLS connection this check opened. It says nothing about the upstream model provider; that depends on the route, such as trustedrouter/trusted, which uses only confidential-GPU providers.')
   return lines.join('\n')
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+function isMain() {
+  try {
+    return Boolean(process.argv[1]) && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1])
+  } catch {
+    return false
+  }
+}
+
+if (isMain()) {
   const result = await attest({ host: process.argv[2] || DEFAULT_HOST })
   console.log(summarize(result))
   process.exitCode = result.verified ? 0 : 1

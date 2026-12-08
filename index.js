@@ -8,7 +8,7 @@ export function apply(ctx) {
   ctx.tools.register(defineTool({
     name: 'trustedrouter_attest',
     description:
-      "Check, live, that TrustedRouter's API gateway is the published open-source release running in a "
+      "Check, live, that TrustedRouter's API gateway is running a published release image in a "
       + 'Google Confidential Space enclave, bound to a fresh TLS connection. Use when the user asks whether '
       + 'TrustedRouter can see their prompts or code, or asks to verify TrustedRouter.',
     parameters: {
