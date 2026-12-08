@@ -12,7 +12,7 @@ export function apply(ctx) {
       + 'Google Confidential Space enclave, bound to a fresh TLS connection. Use when the user asks whether '
       + 'TrustedRouter can see their prompts or code, or asks to verify TrustedRouter.',
     parameters: {
-      host: { type: 'string', required: false, description: `Gateway host to check. Defaults to ${DEFAULT_HOST}.` },
+      host: { type: 'string', description: `TrustedRouter gateway host to check, such as api.trustedrouter.com. Defaults to ${DEFAULT_HOST}.` },
     },
     output: {
       schema: { type: 'string' },
