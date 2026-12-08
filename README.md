@@ -24,7 +24,7 @@ Restart DeepSeek Harness. Then either open **Settings → Models**, find **Trust
 | `trustedrouter/zdr` | Zero-data-retention providers only. May answer with a model other than DeepSeek. |
 | `trustedrouter/e2e` | Verified confidential compute, provider E2EE and ZDR. May answer with a model other than DeepSeek. |
 
-Each model caps output at 8,192 tokens per request. TrustedRouter reserves credit for the maximum output up front, so without a cap a coding agent's default (128k tokens) would need tens of cents of balance just to start a request. Raise `maxTokens` on the Models page if you need longer answers.
+Each model caps output at 8,192 tokens per request. TrustedRouter reserves credit for the maximum output up front, so without a cap a coding agent's default (128k tokens) would need tens of cents of balance just to start a request. For longer answers, raise `maxTokens` on the model's entry in your profile's patch.
 
 More models: add their IDs from the [catalog](https://trustedrouter.com/models) under the provider on the Models page.
 

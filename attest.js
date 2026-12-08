@@ -125,7 +125,7 @@ function releaseCommit(release, digest) {
   const digests = (release.accepted_image_digests ?? []).map((d) => String(d).toLowerCase())
   const index = digests.indexOf(digest)
   const reference = index >= 0 ? release.accepted_image_references?.[index] : undefined
-  const tagged = /:gcp-release-([0-9a-f]{7,40})$/i.exec(String(reference ?? ''))
+  const tagged = /:gcp-release-([0-9a-f]{7,40})(?:@sha256:[0-9a-f]{64})?$/i.exec(String(reference ?? ''))
   if (tagged) return tagged[1]
   return String(release.image_digest ?? '').toLowerCase() === digest ? release.source_commit : undefined
 }
@@ -175,7 +175,7 @@ export function summarize(result) {
   const lines = [`TrustedRouter gateway attestation for ${result.host}: ${result.verified ? 'VERIFIED' : 'NOT VERIFIED'}`]
   for (const c of result.checks) lines.push(`${c.ok ? '✓' : '✗'} ${c.name}${c.detail ? ` (${c.detail})` : ''}`)
   if (result.source_commit) lines.push(`Source: ${result.source_repo} at ${result.source_commit}`)
-  if (result.verified) lines.push('What this proves: the gateway at this host is running a container image whose digest TrustedRouter publishes as a release in gcp-release.json (which names its source commit), inside a Google Confidential Space enclave with debugging off, on the TLS connection this check opened. It says nothing about the upstream model provider; that depends on the route, such as trustedrouter/trusted, which uses only confidential-GPU providers.')
+  if (result.verified) lines.push('What this proves: the gateway at this host is running a container image whose digest TrustedRouter publishes as a release in gcp-release.json, inside a Google Confidential Space enclave with debugging off, on the TLS connection this check opened. It says nothing about the upstream model provider; that depends on the route, such as trustedrouter/trusted, which uses only confidential-GPU providers.')
   return lines.join('\n')
 }
 
