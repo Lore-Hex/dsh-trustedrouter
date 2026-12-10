@@ -175,7 +175,7 @@ export function summarize(result) {
   const lines = [`TrustedRouter gateway attestation for ${result.host}: ${result.verified ? 'VERIFIED' : 'NOT VERIFIED'}`]
   for (const c of result.checks) lines.push(`${c.ok ? '✓' : '✗'} ${c.name}${c.detail ? ` (${c.detail})` : ''}`)
   if (result.source_commit) lines.push(`Source: ${result.source_repo} at ${result.source_commit}`)
-  if (result.verified) lines.push('What this proves: the gateway at this host is running a container image whose digest TrustedRouter publishes as a release in gcp-release.json, inside a Google Confidential Space enclave with debugging off, on the TLS connection this check opened. It says nothing about the upstream model provider; that depends on the route, such as trustedrouter/trusted, which uses only confidential-GPU providers.')
+  if (result.verified) lines.push('What this proves: the gateway at this host is running a container image whose digest TrustedRouter publishes as a release in gcp-release.json, inside a Google Confidential Space enclave with debugging off, on the TLS connection this check opened. It does not prove the image was built from that commit, or show what the code logs or sends elsewhere; those need the source and a reproducible build. It also says nothing about the upstream model provider; that depends on the route, such as trustedrouter/trusted, which uses only confidential-GPU providers.')
   return lines.join('\n')
 }
 
