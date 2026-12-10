@@ -13,7 +13,7 @@ Requires DeepSeek Harness 0.2.3 or later.
 dsh plugin --profile web add github:Lore-Hex/dsh-trustedrouter
 ```
 
-Restart DeepSeek Harness. Then either open **Settings → Models**, find **TrustedRouter** and enter your key, or set `TRUSTEDROUTER_API_KEY` in the environment that runs DeepSeek Harness. Get a key at [trustedrouter.com](https://trustedrouter.com/console/api-keys). Pick a TrustedRouter model in the model picker.
+Restart DeepSeek Harness. If it asks for an API key on first launch, choose **Configure later**: that box only sets up DeepSeek's own provider. Then either open **Settings → Models**, find **TrustedRouter** and enter your key, or set `TRUSTEDROUTER_API_KEY` in the environment that runs DeepSeek Harness. Get a key at [trustedrouter.com](https://trustedrouter.com/console/api-keys). Pick a TrustedRouter model in the model picker.
 
 ## Models
 
@@ -24,7 +24,7 @@ Restart DeepSeek Harness. Then either open **Settings → Models**, find **Trust
 | `trustedrouter/zdr` | Zero-data-retention providers only. May answer with a model other than DeepSeek. |
 | `trustedrouter/e2e` | Verified confidential compute, provider E2EE and ZDR. May answer with a model other than DeepSeek. |
 
-Each model caps output at 8,192 tokens per request. TrustedRouter reserves credit for the maximum output up front, so without a cap a coding agent's default (128k tokens) would need tens of cents of balance just to start a request. For longer answers, raise `maxTokens` on the model's entry in your profile's patch.
+Each model caps output at 8,192 tokens per request. TrustedRouter reserves credit for the maximum output up front, so without a cap a coding agent's default (128k tokens) would need tens of cents of balance just to start a request. For longer answers, raise **Max output tokens** for the model under **Settings → Models**.
 
 More models: add their IDs from the [catalog](https://trustedrouter.com/models) under the provider on the Models page.
 
