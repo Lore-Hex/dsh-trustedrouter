@@ -20,7 +20,6 @@ Restart DeepSeek Harness. If it asks for an API key on first launch, choose **Co
 | Model | What it does |
 |---|---|
 | `trustedrouter/trusted` | Confidential GPUs only (Tinfoil, Privatemode), with provider-side E2EE and zero data retention. Prefers DeepSeek V4.1 Flash and falls back to other open models in the same tier. Recommended. |
-| `deepseek/deepseek-v4.1-flash` | DeepSeek V4.1 Flash on any provider that serves it, including ones that don't confirm which countries they run in. |
 | `trustedrouter/zdr` | Zero-data-retention providers only. May answer with a model other than DeepSeek. |
 | `trustedrouter/e2e` | Verified confidential compute, provider E2EE and ZDR. May answer with a model other than DeepSeek. |
 
